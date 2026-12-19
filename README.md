@@ -41,7 +41,13 @@ Competitor numbers are as published; judges and answer models differ. The answer
 
 ## Install
 
-Homebrew and prebuilt binaries for macOS and Linux: coming soon.
+```sh
+brew install ujj-exe/relic/relic
+```
+
+Or `curl -fsSL https://github.com/ujj-exe/relic/releases/latest/download/install.sh | sh`. macOS (Apple Silicon) and Linux (x86_64). Then `relic setup claude --hooks` (or codex, cursor, opencode).
+
+Agents: see [AGENTS.md](AGENTS.md).
 
 ## License
 
