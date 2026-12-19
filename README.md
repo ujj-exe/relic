@@ -1,4 +1,9 @@
-# relic
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/relic-white.svg">
+    <img src="assets/relic-black.svg" alt="relic" height="48">
+  </picture>
+</h1>
 
 Memory for AI agents. Local, fast, and it stores everything without calling a model.
 
