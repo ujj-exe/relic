@@ -1,11 +1,23 @@
-<h1>
+<p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/relic-white.svg">
-    <img src="assets/relic-black.svg" alt="relic" height="48">
+    <img src="assets/relic-black.svg" alt="relic" height="64">
   </picture>
-</h1>
+</p>
 
-Memory for AI agents. Local, fast, and it stores everything without calling a model.
+<p align="center">
+  <b>Memory for AI agents.</b><br>
+  Local, fast, and it stores everything without calling a model.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/licence-Apache--2.0-2f6fb3" alt="licence Apache-2.0">
+  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux-000000" alt="platform macOS | Linux">
+  <img src="https://img.shields.io/badge/built%20with-Rust-d4693a" alt="built with Rust">
+  <img src="https://img.shields.io/badge/protocol-MCP-6b46c1" alt="protocol MCP">
+</p>
+
+---
 
 - Works with Claude Code, Codex, Cursor and OpenCode over MCP.
 - One local file. A 10-million-token history indexes in about a second.
