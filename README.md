@@ -19,6 +19,8 @@
 
 ---
 
+Most AI memory systems spend a model call on everything they store: summarising, extracting, embedding, building graphs. relic stores without calling a model. It indexes raw history into structure (topics, entities, a timeline, values over time, statements that conflict) and gives the agent tools to navigate it: a map of what's known, search with dates, and SQL for counts and date arithmetic. Recall stays precise, predictable and cheap in tokens as memory grows, and conflicts are surfaced, not silently resolved.
+
 - Works with Claude Code, Codex, Cursor and OpenCode over MCP.
 - One local file. A 10-million-token history indexes in about a second.
 - Search with dates, numbers tracked over time, and conflicting statements surfaced instead of silently resolved.
