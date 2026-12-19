@@ -40,7 +40,7 @@ else rel="https://api.github.com/repos/$slug/releases/tags/$version"; fi
 meta="$(api "$rel")" || die "cannot read release $version of $slug (private repo? set GITHUB_TOKEN)"
 
 # asset API URLs work for public and private repositories alike
-url_of() { printf '%s' "$meta" | tr ',' '\n' | grep -B3 "\"name\": *\"$1\"" | sed -n 's/.*"url": *"\(https:[^"]*\/assets\/[0-9]*\)".*/\1/p' | head -n1; }
+url_of() { printf '%s' "$meta" | tr -d '\n\r' | tr ',' '\n' | grep -B3 "\"name\": *\"$1\"" | sed -n 's/.*"url": *"\(https:[^"]*\/assets\/[0-9]*\)".*/\1/p' | head -n1; }
 bin_url="$(url_of "$asset")"
 sum_url="$(url_of "$asset.sha256")"
 [ -n "$bin_url" ] || die "no build for $target in release $version"
