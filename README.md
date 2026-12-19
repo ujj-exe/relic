@@ -57,10 +57,10 @@ Competitor numbers are as published; judges and answer models differ. The answer
 brew install ujj-exe/relic/relic
 ```
 
-Or `curl -fsSL https://github.com/ujj-exe/relic/releases/latest/download/install.sh | sh`. macOS (Apple Silicon) and Linux (x86_64). Then `relic setup claude --hooks` (or codex, cursor, opencode).
+Or `curl -fsSL https://github.com/ujj-exe/relic/releases/latest/download/install.sh | sh`. macOS (Apple Silicon, Intel) and Linux (x86_64, arm64). Then `relic setup claude --hooks` (or codex, cursor, opencode).
 
 Agents: see [AGENTS.md](AGENTS.md).
 
 ## License
 
-This repository (documentation and benchmark data) is licensed under [Apache-2.0](LICENSE). The relic engine is closed source.
+This repository (documentation, benchmark data, install script) is licensed under [Apache-2.0](LICENSE). The relic engine is closed source; its binaries are free to use under [these terms](BINARY-TERMS.md).

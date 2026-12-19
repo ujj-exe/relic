@@ -65,6 +65,27 @@ say "installed $dir/relic"
 # The embedding model (639 MB) ships with relic; it is used by default on Apple Silicon and off elsewhere.
 if [ -z "${RELIC_NO_MODEL:-}" ]; then "$dir/relic" embed --setup || say "model download failed; retry later with: relic embed --setup"; fi
 case ":$PATH:" in *":$dir:"*) ;; *) say "note: $dir is not on your PATH; add it, e.g.  export PATH=\"$dir:\$PATH\"" ;; esac
+# Offer to connect the agents found on this machine (asks once; never without a terminal unless RELIC_SETUP=yes).
+agents=""
+command -v claude >/dev/null 2>&1 && agents="$agents claude"
+command -v codex >/dev/null 2>&1 && agents="$agents codex"
+{ command -v cursor >/dev/null 2>&1 || [ -d "$HOME/.cursor" ]; } && agents="$agents cursor"
+{ command -v opencode >/dev/null 2>&1 || [ -d "$HOME/.config/opencode" ]; } && agents="$agents opencode"
+answer="${RELIC_SETUP:-}"
+if [ -n "$agents" ] && [ -z "$answer" ] && [ -r /dev/tty ] && [ -w /dev/tty ]; then
+  printf 'Connect relic to%s? It registers relic in each, and records sessions where supported. [Y/n] ' "$agents" > /dev/tty
+  read -r answer < /dev/tty || answer=n
+  [ -z "$answer" ] && answer=yes
+fi
+case "$answer" in
+  y | Y | yes | YES)
+    for a in $agents; do
+      if [ "$a" = opencode ]; then "$dir/relic" setup "$a" || say "setup $a failed"
+      else "$dir/relic" setup "$a" --hooks || say "setup $a failed"; fi
+    done
+    exit 0 ;;
+esac
+
 say ""
 say "Connect it to your agent:"
 say "  relic setup claude   # Claude Code"
