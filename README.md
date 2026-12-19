@@ -1,0 +1,43 @@
+# relic
+
+Memory for AI agents. Local, fast, and it stores everything without calling a model.
+
+- Works with Claude Code, Codex, Cursor and OpenCode over MCP.
+- One local file. A 10-million-token history indexes in about a second.
+- Search with dates, numbers tracked over time, and conflicting statements surfaced instead of silently resolved.
+- Optional: meaning-based search with a local model, and fact extraction with the agent you already use.
+
+## Benchmarks
+
+![BEAM-10M overall scores](assets/beam10m.png)
+
+**BEAM-10M** (200 questions, about 10M tokens per conversation). Answer model Claude Sonnet 5.5, judge gpt-4.1-mini (BEAM's official judge).
+
+| | Official scorer | With [Supermemory's corrections](https://supermemory.ai/blog/beam-benchmark-bugs/) |
+|---|---|---|
+| relic | 63.7 | 67.4 |
+| Supermemory | 68.0 | 70.5 |
+
+Data: [`benchmarks/beam-10m`](benchmarks/beam-10m).
+
+**BEAM-100K**, partial run (179 of 400 answered, 161 graded): 70.7 official, 74.0 with event ordering judged per item. Data: [`benchmarks/beam-100k`](benchmarks/beam-100k).
+
+**SWE-ContextBench Lite**, retrieval only: how often the right past task is ranked first. Keyword search alone, no model.
+
+| relic | LangMem | OpenViking | Mem0 | Supermemory |
+|---|---|---|---|---|
+| **53.5** | 55.6 | 38.4 | 25.3 | 23.2 |
+
+Others from the [SWE-ContextBench paper](https://arxiv.org/abs/2602.08316), Table 5. Their memories held agent run logs; ours held each past issue and its merged fix. Data: [`benchmarks/swe-contextbench`](benchmarks/swe-contextbench).
+
+**Cost per question** (Sonnet 5.5 list prices): relic's share $0.017 (BEAM-100K) to $0.024 (BEAM-10M), against about $0.037 for injecting 14K tokens of memory. Storing memory costs nothing.
+
+Competitor numbers are as published; judges and answer models differ. The answer prompt is in [`benchmarks/answer-prompt.txt`](benchmarks/answer-prompt.txt) (it predates the rename and calls relic "m1").
+
+## Install
+
+Homebrew and prebuilt binaries for macOS and Linux: coming soon.
+
+## License
+
+This repository (documentation and benchmark data) is licensed under [Apache-2.0](LICENSE). The relic engine is closed source.

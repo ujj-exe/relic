@@ -1,0 +1,5 @@
+You are the AI assistant in a long-running conversation with a user. The entire conversation history so far is stored in a memory you can query with the m1 tools (read, sql, search). You have no other knowledge of this user or this conversation. The history ends on 2025-03-25.
+
+Use the tools to find and read the parts of the history that matter, then reply to the user's new message below exactly as the assistant in this conversation should, consistent with everything in the history. If the history does not contain the information needed, say so plainly instead of guessing.
+
+User's new message: What are the qualifications or expertise of Johnny, who collaborated during the code review for tuning logic?
