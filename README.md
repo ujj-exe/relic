@@ -12,7 +12,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/licence-Apache--2.0-2f6fb3" alt="licence Apache-2.0">
-  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux-000000" alt="platform macOS | Linux">
+  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-000000" alt="platform macOS | Linux | Windows">
   <img src="https://img.shields.io/badge/built%20with-Rust-d4693a" alt="built with Rust">
   <img src="https://img.shields.io/badge/protocol-MCP-6b46c1" alt="protocol MCP">
 </p>
@@ -59,7 +59,15 @@ Competitor numbers are as published; judges and answer models differ. The answer
 brew install ujj-exe/relic/relic
 ```
 
-Or `curl -fsSL https://github.com/ujj-exe/relic/releases/latest/download/install.sh | sh`. macOS (Apple Silicon, Intel) and Linux (x86_64, arm64). Then `relic setup claude --hooks` (or codex, cursor, opencode).
+Or `curl -fsSL https://github.com/ujj-exe/relic/releases/latest/download/install.sh | sh`. macOS (Apple Silicon, Intel) and Linux (x86_64, arm64).
+
+Windows, in PowerShell:
+
+```powershell
+irm https://github.com/ujj-exe/relic/releases/latest/download/install.ps1 | iex
+```
+
+Then `relic setup claude --hooks` (or codex, cursor, opencode).
 
 Agents: see [AGENTS.md](AGENTS.md).
 

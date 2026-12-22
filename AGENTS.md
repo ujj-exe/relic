@@ -7,6 +7,7 @@ relic is a local memory for AI agents, exposed over MCP. Use this file to instal
 ```sh
 brew install ujj-exe/relic/relic                                                   # macOS, Linux
 curl -fsSL https://github.com/ujj-exe/relic/releases/latest/download/install.sh | sh  # or this
+irm https://github.com/ujj-exe/relic/releases/latest/download/install.ps1 | iex      # Windows, in PowerShell
 ```
 
 Then connect it to the agent the user runs (backs up config files first; `--dry-run` previews):
