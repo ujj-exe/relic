@@ -1,0 +1,91 @@
+name: install-test
+
+# Installs a release the way people do, on each system, and checks that relic records, finds and connects to agents.
+# Run by the release script on a pre-release, before it becomes the latest version.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release tag, e.g. v0.3.0
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  RELIC_VERSION: ${{ inputs.version }}
+  RELIC_NO_MODEL: 1
+  RELIC_SETUP: "no"
+
+run-name: install-test ${{ inputs.version }}
+
+jobs:
+  unix:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-14, ubuntu-22.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - run: |
+          curl -fsSL "https://github.com/ujj-exe/relic/releases/download/$RELIC_VERSION/install.sh" | sh
+          relic="$HOME/.local/bin/relic"
+          test "$("$relic" --version)" = "relic ${RELIC_VERSION#v}"
+          mkdir -p bin "$HOME/work"; printf '#!/bin/sh\necho "$@"\n' > bin/claude; chmod +x bin/claude
+          PATH="$PWD/bin:$PATH" "$relic" setup claude
+          hook="$(python3 -c 'import json,os; print(json.load(open(os.path.expanduser("~/.claude/settings.json")))["hooks"]["UserPromptSubmit"][0]["hooks"][0]["command"])')"
+          echo '{"hook_event_name":"UserPromptSubmit","session_id":"s1","cwd":"'"$HOME/work"'","prompt":"we ship the zebra release on friday"}' | sh -c "$hook"
+          "$relic" --db "$HOME/.local/share/relic/memory.db" search zebra | tee out; grep -q zebra out
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: powershell   # Windows PowerShell 5.1, which every Windows has
+    steps:
+      - name: Install into a folder with a space, twice (an update)
+        run: |
+          $env:RELIC_INSTALL_DIR = "$env:USERPROFILE\my tools"
+          1..2 | ForEach-Object { Invoke-RestMethod "https://github.com/ujj-exe/relic/releases/download/$env:RELIC_VERSION/install.ps1" | Invoke-Expression }
+          "$env:USERPROFILE\my tools" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+          $v = relic --version
+          if ($v -ne "relic $($env:RELIC_VERSION.TrimStart('v'))") { throw "wrong version: $v" }
+      - name: Connect agents installed the npm way, then record a prompt through each hook
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $shims = "$env:USERPROFILE\shims"; New-Item -ItemType Directory -Force $shims, "$env:USERPROFILE\work" | Out-Null
+          # A stand-in for the agent's own command, which npm installs as a .cmd file.
+          "@echo off`r`necho %*>>`"$shims\calls.txt`"`r`necho {}" | Set-Content -Encoding ascii "$shims\claude.cmd"
+          Copy-Item "$shims\claude.cmd" "$shims\codex.cmd"
+          $env:Path = "$shims;$env:Path"
+          foreach ($a in 'claude', 'codex') { relic setup $a; if ($LASTEXITCODE) { throw "setup $a failed" } }
+          Get-Content "$shims\calls.txt"
+          if (-not (Select-String -Quiet -SimpleMatch 'my tools\relic.exe" --repo auto serve' "$shims\calls.txt")) { throw 'relic was not registered with its full path' }
+
+          function Send($file, $arguments, $prompt) {
+            $i = New-Object Diagnostics.ProcessStartInfo $file, $arguments
+            $i.UseShellExecute = $false; $i.RedirectStandardInput = $true; $i.RedirectStandardOutput = $true
+            $p = [Diagnostics.Process]::Start($i)
+            $p.StandardInput.Write((@{hook_event_name='UserPromptSubmit'; session_id=$prompt; cwd="$env:USERPROFILE\work"; prompt=$prompt} | ConvertTo-Json -Compress)); $p.StandardInput.Close()
+            $p.StandardOutput.ReadToEnd(); $p.WaitForExit(); if ($p.ExitCode) { throw "hook failed: $($p.ExitCode)" }
+          }
+          # Claude Code starts the program directly with its arguments; Codex passes the line to cmd.
+          $h = (Get-Content -Raw "$env:USERPROFILE\.claude\settings.json" | ConvertFrom-Json).hooks.UserPromptSubmit[0].hooks[0]
+          Send $h.command ($h.args -join ' ') 'we ship the zebra release on friday'
+          $h = (Get-Content -Raw "$env:USERPROFILE\.codex\hooks.json" | ConvertFrom-Json).hooks.UserPromptSubmit[0].hooks[0]
+          Send 'cmd.exe' "/C `"$($h.command)`"" 'the walrus server is in frankfurt'
+
+          $db = "$env:USERPROFILE\.local\share\relic\memory.db"
+          foreach ($w in 'zebra', 'walrus') { $o = relic --db $db search $w | Out-String; $o; if ($o -notmatch $w) { throw "$w was not recorded" } }
+          relic setup claude | Select-String 'already has' -Quiet | ForEach-Object { if (-not $_) { throw 'hooks were added twice' } }
+          relic doctor
+
+          # Background work reaches the agent's command through the shell.
+          Remove-Item "$shims\calls.txt"
+          relic --db $db enrich --llm claude
+          Get-Content "$shims\calls.txt"
+          if (-not (Select-String -Quiet -SimpleMatch -- '--tools ""' "$shims\calls.txt")) { throw 'the model command did not run as written' }
