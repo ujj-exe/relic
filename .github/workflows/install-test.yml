@@ -86,6 +86,9 @@ jobs:
 
           # Background work reaches the agent's command through the shell.
           Remove-Item "$shims\calls.txt"
-          relic --db $db enrich --llm claude
+          # (An old message: relic leaves the last ten minutes alone.)
+          '{"kind":"episode","source":"t","session":"old","ts":"2026-01-02T10:00:00Z","role":"user","text":"we ship the zebra release on friday"}' | Set-Content -Encoding ascii old.jsonl
+          relic --db old.db load old.jsonl
+          relic --db old.db enrich --llm claude
           Get-Content "$shims\calls.txt"
           if (-not (Select-String -Quiet -SimpleMatch -- '--tools ""' "$shims\calls.txt")) { throw 'the model command did not run as written' }
